@@ -65,7 +65,7 @@ export default function Filters({
   }
 
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-white shadow-sm">
+    <section className="overflow-hidden rounded-xl border border-border fot-black text-2xl bg-white shadow-sm">
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
@@ -124,7 +124,7 @@ export default function Filters({
 
             <input
               type="search"
-              placeholder="Enter Reference / PO Number"
+              placeholder="Enter Reference / PO Number(e.g. SR00008165, PO13608165)"
               value={reference}
               onChange={(e) => onReferenceChange(e.target.value)}
               className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"

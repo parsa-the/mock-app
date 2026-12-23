@@ -6,23 +6,22 @@ import type { SupportRequestParams } from "../types/support";
 
 export function useMetadata() {
   return useQuery({
-    queryKey: ["support", "metadata"],
-    queryFn: ({ signal }) => getMetadata(signal),
-    staleTime: 30 * 60 * 1000,
+    queryKey: ["metadata"],
+    queryFn: getMetadata,
   });
 }
 
 export function useRequests(params: SupportRequestParams) {
   return useQuery({
-    queryKey: ["support", "requests", params],
-    queryFn: ({ signal }) => getRequests(params, signal),
+    queryKey: ["requests", params],
+    queryFn: () => getRequests(params),
     placeholderData: keepPreviousData,
   });
 }
 
 export function useRequestDetails(id: string) {
   return useQuery({
-    queryKey: ["support", "details", id],
-    queryFn: ({ signal }) => getRequestById(id, signal),
+    queryKey: ["details", id],
+    queryFn: () => getRequestById(id),
   });
 }

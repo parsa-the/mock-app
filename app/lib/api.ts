@@ -5,25 +5,26 @@ import type {
   SupportRequestsResponse,
 } from "../types/support";
 
-const base = "/api/mock/support";
+const endpoint = "/api/mock/support";
 
-export async function getMetadata(signal?: AbortSignal) {
-  const { data } = await api.get<SupportMetadata>(`${base}/metadata`, { signal });
+export async function getMetadata() {
+  const { data } = await api.get<SupportMetadata>(
+    `${endpoint}/metadata`
+  );
   return data;
 }
 
-export async function getRequests(params: SupportRequestParams, signal?: AbortSignal) {
-  const { data } = await api.get<SupportRequestsResponse>(`${base}/requests`, {
-    params,
-    signal,
-  });
+export async function getRequests(params: SupportRequestParams) {
+  const { data } = await api.get<SupportRequestsResponse>(
+    `${endpoint}/requests`,
+    { params }
+  );
   return data;
 }
 
-export async function getRequestById(id: string, signal?: AbortSignal) {
+export async function getRequestById(id: string) {
   const { data } = await api.get<Record<string, unknown>>(
-    `${base}/requests/${encodeURIComponent(id)}`,
-    { signal }
+    `${endpoint}/requests/${id}`
   );
   return data;
 }

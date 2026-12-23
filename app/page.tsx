@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Header from "./components/Header";
 import CategoryTabs from "./components/CategoryTabs";
 import Filters from "./components/Filters";
 import StatusTabs, { type StatusTab } from "./components/StatusTabs";
@@ -45,8 +44,6 @@ function SupportCenter() {
 
   return (
     <>
-      <Header reference={reference} onReferenceChange={setReference} />
-
       <main className="mx-auto max-w-[1600px] space-y-4 p-3 sm:p-4 lg:space-y-5 lg:p-6">
         {metadataQuery.isError && (
           <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">

@@ -4,68 +4,68 @@ import { useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import type { SupportRequestParams } from "../types/support";
 
-function option<T extends string>(
-  value: string | null,
-  options: readonly T[],
-): T | undefined {
-  return options.find((item) => item === value);
-}
-
-function readParams(search: URLSearchParams): SupportRequestParams {
-  const page = Number(search.get("page"));
-  const pageSize = Number(search.get("pageSize"));
-  const unread = search.get("unread");
-  return {
-    category:
-      option(search.get("category"), ["flight", "hotel", "rail", "other"]) ??
-      "flight",
-    status: option(search.get("status"), [
-      "open",
-      "in_process",
-      "need_reply",
-      "closed",
-    ]),
-    unread: unread === "true" ? true : unread === "false" ? false : undefined,
-    priority: option(search.get("priority"), ["low", "medium", "high"]),
-    type: search.get("type")?.trim() || undefined,
-    reference: search.get("reference")?.trim() || undefined,
-    fromDate: search.get("fromDate") || undefined,
-    toDate: search.get("toDate") || undefined,
-    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-    pageSize: [10, 20, 50, 100].includes(pageSize) ? pageSize : 10,
-    sortBy:
-      option(search.get("sortBy"), [
-        "createdAt",
-        "updatedAt",
-        "priority",
-        "reference",
-      ]) ?? "createdAt",
-    sortDirection: search.get("sortDirection") === "asc" ? "asc" : "desc",
-    scenario: option(search.get("scenario"), [
-      "slow",
-      "empty",
-      "error",
-      "rate_limit",
-    ]),
-  };
-}
+const categories = ["flight", "hotel", "rail", "other"] as const;
+const statuses = ["open", "in_process", "need_reply", "closed"] as const;
+const priorities = ["low", "medium", "high"] as const;
+const sortOptions = ["createdAt", "updatedAt", "priority", "reference"] as const;
+const scenarios = ["slow", "empty", "error", "rate_limit"] as const;
 
 export function useRequestParams() {
   const search = useSearchParams();
-  const params = readParams(new URLSearchParams(search.toString()));
+
+  const page = Number(search.get("page"));
+  const pageSize = Number(search.get("pageSize"));
+  const unread = search.get("unread");
+
+  const params: SupportRequestParams = {
+    category: categories.find(
+      (item) => item === search.get("category")
+    ) ?? "flight",
+
+    status: statuses.find(
+      (item) => item === search.get("status")
+    ),
+
+    priority: priorities.find(
+      (item) => item === search.get("priority")
+    ),
+
+    unread: unread === "true" ? true :
+            unread === "false" ? false : undefined,
+
+    type: search.get("type") || undefined,
+    reference: search.get("reference")?.trim() || undefined,
+    fromDate: search.get("fromDate") || undefined,
+    toDate: search.get("toDate") || undefined,
+
+    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+    pageSize: [10, 20, 50, 100].includes(pageSize) ? pageSize : 10,
+
+    sortBy: sortOptions.find(
+      (item) => item === search.get("sortBy")
+    ) ?? "createdAt",
+
+    sortDirection: search.get("sortDirection") === "asc" ? "asc" : "desc",
+
+    scenario: scenarios.find(
+      (item) => item === search.get("scenario")
+    ),
+  };
 
   const updateParams = useCallback((changes: Partial<SupportRequestParams>) => {
-    const current = new URLSearchParams(window.location.search);
-    const next = { ...readParams(current), page: 1, ...changes };
-    const query = new URLSearchParams();
-    for (const [key, value] of Object.entries(next)) {
-      if (value !== undefined && value !== "") query.set(key, String(value));
+    const url = new URL(window.location.href);
+
+    const newParams = { page: 1, ...changes };
+
+    for (const [key, value] of Object.entries(newParams)) {
+      if (value === undefined || value === "") {
+        url.searchParams.delete(key);
+      } else {
+        url.searchParams.set(key, String(value));
+      }
     }
-    const url = `${window.location.pathname}?${query}${window.location.hash}`;
-    if (
-      url !==
-      `${window.location.pathname}${window.location.search}${window.location.hash}`
-    ) {
+
+    if (url.href !== window.location.href) {
       window.history.replaceState(null, "", url);
     }
   }, []);

@@ -31,13 +31,13 @@ export default function CategoryTabs({
               type="button"
               aria-pressed={category === value}
               onClick={() => onChange(value)}
-              className={`flex items-center justify-center gap-1 rounded-xl px-1 py-3 text-xs font-semibold sm:gap-2 sm:text-base ${
+              className={`flex items-center justify-center gap-1 rounded-xl px-1 py-3 text-sm sm:gap-2  md:text-2xl  ${
                 category === value
                   ? "bg-primary-gradient text-white shadow-sm"
                   : "bg-tab hover:bg-blue-100"
               }`}
             >
-              <Icon className="size-4 shrink-0 sm:size-5" />
+              <Icon className="size-4 shrink-0 md:size-7" />
               {label}
             </button>
           );
