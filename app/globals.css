@@ -29,7 +29,3 @@ button:not(:disabled) {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
-
-*{
-  font-weight: bolder;
-}
