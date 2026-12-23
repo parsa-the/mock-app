@@ -1,69 +1,112 @@
-import Image from "next/image";
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import Header from "./components/Header";
+import CategoryTabs from "./components/CategoryTabs";
+import Filters from "./components/Filters";
+import StatusTabs, { type StatusTab } from "./components/StatusTabs";
+import RequestList from "./components/RequestList";
+import RequestDetails from "./components/RequestDetails";
+import { useMetadata, useRequests } from "./hooks/useSupport";
+import { useRequestParams } from "./hooks/useRequestParams";
+
+function SupportCenter() {
+  const { params, updateParams } = useRequestParams();
+  const [reference, setReference] = useState(params.reference ?? "");
+  const [selectedRequest, setSelectedRequest] = useState<string | null>(null);
+
+  const metadataQuery = useMetadata();
+  const metadata = metadataQuery.data;
+  const requests = useRequests(params);
+  const selectedCategory = metadata?.categories.find(
+    (item) => item.value === params.category,
+  );
+  const activeStatus = params.unread ? "unread" : params.status;
+  const counts =
+    requests.isPlaceholderData || requests.isError
+      ? undefined
+      : requests.data?.statusCounts;
+
+  useEffect(() => {
+    const value = reference.trim() || undefined;
+    if (value === params.reference) return;
+
+    const timer = setTimeout(() => updateParams({ reference: value }), 400);
+    return () => clearTimeout(timer);
+  }, [reference, params.reference, updateParams]);
+
+  function changeStatus(tab: StatusTab) {
+    const active = activeStatus === tab;
+    updateParams({
+      unread: !active && tab === "unread" ? true : undefined,
+      status: !active && tab !== "unread" ? tab : undefined,
+    });
+  }
+
+  return (
+    <>
+      <Header reference={reference} onReferenceChange={setReference} />
+
+      <main className="mx-auto max-w-[1600px] space-y-4 p-3 sm:p-4 lg:space-y-5 lg:p-6">
+        {metadataQuery.isError && (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+            Unable to load filter options.{" "}
+            <button
+              type="button"
+              className="font-semibold underline"
+              onClick={() => metadataQuery.refetch()}
+            >
+              Try again
+            </button>
+          </div>
+        )}
+
+        <CategoryTabs
+          categories={metadata?.categories ?? []}
+          category={params.category}
+          onChange={(category) => updateParams({ category, type: undefined })}
+        />
+
+        <Filters
+          key={params.category}
+          values={params}
+          reference={reference}
+          priorities={metadata?.priorities ?? []}
+          types={selectedCategory?.types ?? []}
+          onReferenceChange={setReference}
+          onSearch={updateParams}
+        />
+
+        <StatusTabs
+          active={activeStatus}
+          counts={counts}
+          onChange={changeStatus}
+        />
+
+        <RequestList
+          params={params}
+          query={requests}
+          onChange={updateParams}
+          onView={setSelectedRequest}
+        />
+      </main>
+
+      {selectedRequest && (
+        <RequestDetails
+          id={selectedRequest}
+          onClose={() => setSelectedRequest(null)}
+        />
+      )}
+    </>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <Suspense
+      fallback={<p className="p-6 text-muted">Loading Support Center...</p>}
+    >
+      <SupportCenter />
+    </Suspense>
   );
 }

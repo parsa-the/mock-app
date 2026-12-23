@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Support Center
 
-## Getting Started
+A responsive support dashboard built with Next.js, TypeScript, Tailwind CSS, Axios and TanStack Query. Uses the public Ababil mock API, with no authentication or local request fixtures.
 
-First, run the development server:
+## Run locally
+
+Use Node.js 22 or newer and npm. From the project root:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The API URL defaults to `https://ababilb2b.ir`. To override it, copy `.env.example` to `.env.local` and restart the dev server.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Implementation
 
-## Learn More
+- Category-specific metadata and request filters; status tabs are single-select, with Unread sent separately as `unread=true` instead of a status value. Click the selected tab again to clear it. A manually supplied URL can contain both filters, which the API supports.
+- Server-side sorting and pagination (10, 20, 50 or 100 rows), API-provided counts, cached queries and cancellation of obsolete requests.
+- URL query parameters hold the applied filters, sort and pagination. Reference search is debounced by 400 ms; the Search button applies the remaining filters immediately. Filter changes return to page 1. URL updates replace the current history entry.
+- Responsive request cards, loading skeleton, empty/error states, limited retries with `Retry-After` handling for 429, and on-demand details.
+- Request details display returned fields without assuming an unverified nested schema. The New Request button is disabled; the optional creation form is not implemented.
 
-To learn more about Next.js, take a look at the following resources:
+## API scenarios
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Add `?scenario=slow`, `?scenario=empty`, `?scenario=error`, or `?scenario=rate_limit` to the URL to test the list. Remove `scenario` to return to normal behavior. Scenario is passed to the list endpoint, not to metadata.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Verification notes
 
-## Deploy on Vercel
+The metadata and list interfaces were based on actual JSON responses supplied during development. The detail-response schema was not supplied; the detail component renders fields from the actual response. Header notifications/profile are decorative because no matching API was specified.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Source syntax, standalone TypeScript types/utilities, URL parameter logic, and selected Tailwind utilities were checked locally. Dependencies could not be installed or the live API tested in the offline editing environment, so a full build and browser test remain necessary. Run the checks above after installing. The starter lockfile was removed because it did not include the new dependencies and could not be regenerated offline. Run `npm install` to generate a fresh lockfile and commit it before publishing the project.
